@@ -3,4 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(100) UNIQUE NOT NULL,
     hashed_password VARCHAR(300) NOT NULL,
     updated BOOLEAN DEFAULT FALSE,
-    salt BOOLEAN DEFAULT FALSE)
+    salt BOOLEAN DEFAULT FALSE,
+    failed_logins INTEGER DEFAULT 0,
+    lockedtil DATETIME DEFAULT NULL
+    )

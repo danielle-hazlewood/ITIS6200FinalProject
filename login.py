@@ -4,25 +4,39 @@ import hmac
 import getpass
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
+from lockout import checklockout, failed_login, reset_login 
 
 ph = PasswordHasher()
+maxattempts = 5
+lockoutseconds = 120
 conn = sqlite3.connect("users.db")
 cursor = conn.cursor()
-
+ 
 username = input("Username: ")
 password = getpass.getpass("Password: ")
 
 cursor.execute(""" 
-    SELECT hashed_password, updated
+    SELECT hashed_password, updated, failed_logins, lockedtil
     FROM users
     WHERE username = ?
 """, (username,))
 user = cursor.fetchone()
 
+
 if user is None: 
     print("Username or password is invaild.")
 else:
-    stored_hash, updated = user 
+    stored_hash, updated, failed_logins, lockedtil = user 
+
+    if checklockout(lockedtil):
+        print("Account is locked. Try again later.")
+        conn.close()
+        exit()
+
+    if lockedtil is not None:
+        reset_login(username, cursor, conn)
+        failed_logins = 0 
+
     if not updated:
         md5_hash = hashlib.md5(password.encode()).hexdigest()
         if hmac.compare_digest(md5_hash, stored_hash):
@@ -39,6 +53,7 @@ else:
             print("Successful Login")
 
         else: 
+            failed_login(username, failed_logins, cursor, conn) 
             print("Password or username invaild")
 
     else:
@@ -46,5 +61,7 @@ else:
             ph.verify(stored_hash, password)
             print("Login Successful")
         except VerificationError:
+            failed_login(username, failed_logins, cursor, conn) 
             print("Password or username invalid.")
+
 conn.close()
