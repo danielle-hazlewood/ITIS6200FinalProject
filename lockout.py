@@ -15,7 +15,6 @@ def checklockout(lockedtil):
 def failed_login(username, failed_logins, cursor, conn):
     failed_logins += 1
     lockedtil = None
-    print("Failed login: ", failed_logins)
 
 
     if failed_logins >= maxattempts:

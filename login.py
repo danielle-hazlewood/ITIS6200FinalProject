@@ -37,6 +37,7 @@ else:
     if checklockout(lockedtil):
         print("Account is locked. Try again later.")
         conn.close()
+        
         exit()
 
     if lockedtil is not None:
