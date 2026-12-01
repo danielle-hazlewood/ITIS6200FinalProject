@@ -5,18 +5,19 @@ import getpass
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from lockout import checklockout, failed_login, reset_login 
+from reset import checkmigration, reset_password
 
 ph = PasswordHasher()
 maxattempts = 5
 lockoutseconds = 120
 conn = sqlite3.connect("users.db")
 cursor = conn.cursor()
- 
+checkmigration(cursor, conn)
 username = input("Username: ")
 password = getpass.getpass("Password: ")
 
 cursor.execute(""" 
-    SELECT hashed_password, updated, failed_logins, lockedtil
+    SELECT hashed_password, updated, failed_logins, lockedtil, reset_required
     FROM users
     WHERE username = ?
 """, (username,))
@@ -26,7 +27,12 @@ user = cursor.fetchone()
 if user is None: 
     print("Username or password is invaild.")
 else:
-    stored_hash, updated, failed_logins, lockedtil = user 
+    stored_hash, updated, failed_logins, lockedtil, reset_required = user 
+
+    if reset_required:
+        print("Deadline for migration has passed. Please reset your password.")
+        conn.close()
+        exit() 
 
     if checklockout(lockedtil):
         print("Account is locked. Try again later.")

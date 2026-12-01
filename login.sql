@@ -5,5 +5,6 @@ CREATE TABLE IF NOT EXISTS users (
     updated BOOLEAN DEFAULT FALSE,
     salt BOOLEAN DEFAULT FALSE,
     failed_logins INTEGER DEFAULT 0,
-    lockedtil DATETIME DEFAULT NULL
+    lockedtil DATETIME DEFAULT NULL,
+    reset_required BOOLEAN DEFAULT FALSE
     )
